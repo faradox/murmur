@@ -1,0 +1,409 @@
+:root {
+  --bg: #101418;
+  --surface: #1a2026;
+  --border: #2a323a;
+  --text: #e8ecef;
+  --muted: #8a96a1;
+  --accent: #e5484d;
+  --accent-soft: rgba(229, 72, 77, 0.18);
+  --warn: #f0b429;
+  color-scheme: dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.capture {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px
+    calc(env(safe-area-inset-bottom) + 24px);
+}
+
+.capture-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.capture-header h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.tabs button {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: var(--border);
+  color: var(--text);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+/* Recorder */
+
+.recorder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 48px 0 32px;
+}
+
+.timer {
+  font-size: 56px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.is-recording .timer {
+  color: var(--text);
+}
+
+.record-button {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  border: 4px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.record-button:active {
+  transform: scale(0.96);
+}
+
+.is-recording .record-button {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent-soft);
+  animation: pulse 1.6s ease-out infinite;
+}
+
+@keyframes pulse {
+  to {
+    box-shadow: 0 0 0 28px rgba(229, 72, 77, 0);
+  }
+}
+
+.icon-record {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.icon-stop {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: var(--accent);
+}
+
+.hint {
+  margin: 0;
+  max-width: 320px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 14px;
+  text-align: center;
+}
+
+.dev-note {
+  margin: 0;
+  color: var(--warn);
+  font-size: 12px;
+}
+
+/* Recording list */
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+}
+
+.recordings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.recording {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recording-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.recording-time {
+  font-size: 15px;
+}
+
+.recording-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(240, 180, 41, 0.15);
+  color: var(--warn);
+  font-size: 11px;
+}
+
+.play,
+.delete {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.delete {
+  background: none;
+}
+
+.icon-play {
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-left: 14px solid var(--text);
+}
+
+.icon-pause {
+  width: 14px;
+  height: 18px;
+  border-left: 5px solid var(--text);
+  border-right: 5px solid var(--text);
+}
+
+.badge-ok {
+  background: rgba(70, 167, 88, 0.15);
+  color: #6cc781;
+}
+
+.badge-error {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.recording-labels {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play-gone {
+  background: none;
+  color: #6cc781;
+  font-size: 18px;
+  cursor: default;
+}
+
+.sync-line {
+  margin: 0 0 12px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.tone-muted {
+  color: var(--muted);
+}
+
+.tone-ok {
+  color: #6cc781;
+}
+
+.tone-warn {
+  color: var(--warn);
+}
+
+/* Device panel */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.field input {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.code-input {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace !important;
+  letter-spacing: 0.15em;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.primary:disabled {
+  opacity: 0.5;
+}
+
+.secondary {
+  background: var(--border);
+  color: var(--text);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

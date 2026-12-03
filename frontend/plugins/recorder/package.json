@@ -1,0 +1,16 @@
+{
+  "name": "murmur-recorder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "murmur's native recording plugin: foreground recording service, Quick Settings tile, local recording store",
+  "type": "module",
+  "main": "index.js",
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  },
+  "peerDependencies": {
+    "@capacitor/core": "^8.4.0"
+  }
+}

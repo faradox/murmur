@@ -1,0 +1,156 @@
+/* Transcripts in the list, the detail view and settings (M3). Tokens from manage.css. */
+
+.badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--tag-bg);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: 1px;
+}
+
+.badge.ok {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.note-meta .badge {
+  margin: 0 0 0 8px;
+}
+
+.note-transcript {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.detail .back {
+  margin-bottom: 12px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+
+.player audio {
+  width: 100%;
+}
+
+.speeds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.speeds button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.speeds .keys {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.transcripts-head {
+  margin-top: 24px;
+}
+
+.transcribe-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.transcribe-form select:nth-child(2) {
+  flex: 1;
+  min-width: 200px;
+}
+
+.job-line {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.transcript.preferred {
+  border-color: var(--accent);
+}
+
+.transcript-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.transcript-text {
+  margin: 0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.transcript-editor {
+  width: 100%;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.segments {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.segments button.link {
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 28px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.settings-card h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.settings-card .check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}

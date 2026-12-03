@@ -1,0 +1,41 @@
+# Node.js
+node_modules/
+dist/
+dist-app/
+
+# Build output (APKs)
+build/
+
+# Local data: recordings, Whisper models
+data/
+models/
+
+# Deployment-specific wiring kept outside the repo
+docker-compose.override.yml
+server.mk
+
+# Signing keys never belong here; local.mk points at them
+*.jks
+*.keystore
+local.mk
+
+# Environment
+.env
+.env.*
+!.env.sample
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*

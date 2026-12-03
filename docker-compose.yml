@@ -1,0 +1,146 @@
+x-all: &all
+  LOG_LEVEL: ${MURMUR_LOG_LEVEL:-INFO}
+  PORT: 8000
+  DATA_DIR: /app/data
+  # Transcription (docs/spec.md section 8): default model, languages auto-detection picks from.
+  WHISPER_MODEL: ${MURMUR_WHISPER_MODEL:-small}
+  DETECT_LANGUAGES: ${MURMUR_DETECT_LANGUAGES:-de,en}
+x-dev: &dev
+  ENVIRONMENT: development
+  # SQLite in the data dir, no proxy auth, a fixed all-zero key. Development only:
+  # the backend refuses to start in production without real settings.
+  DATABASE_URL: ${MURMUR_DEV_DATABASE_URL:-sqlite:////app/data/murmur-dev.db}
+  ENCRYPTION_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  ENCRYPTION_KEY_ID: dev
+x-prod: &prod
+  ENVIRONMENT: ${MURMUR_ENVIRONMENT:-production}
+  # Production needs Postgres: the bundled `db` service (`--profile localdb`,
+  # `make run localdb=1`) by default, or point MURMUR_DATABASE_URL elsewhere.
+  DATABASE_URL: ${MURMUR_DATABASE_URL:-postgresql://murmur:murmur@db:5432/murmur}
+  ENCRYPTION_KEY: ${MURMUR_ENCRYPTION_KEY:-}
+  ENCRYPTION_KEY_ID: ${MURMUR_ENCRYPTION_KEY_ID:-k1}
+  # Web login (docs/spec.md 4.3): proxy (a login proxy such as Authelia) | basic | none
+  AUTH_MODE: ${MURMUR_AUTH_MODE:-proxy}
+  PROXY_SECRET: ${MURMUR_PROXY_SECRET:-}
+  ALLOWED_USER: ${MURMUR_ALLOWED_USER:-}
+  MANAGE_PASSWORD: ${MURMUR_MANAGE_PASSWORD:-}
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: murmur-frontend:latest
+    container_name: murmur-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MURMUR_FRONTEND_PORT:-8097}:80"
+    profiles: ["prod"]
+
+  frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    image: murmur-frontend-dev:latest
+    container_name: murmur-frontend-dev
+    restart: unless-stopped
+    ports:
+      - "${MURMUR_FRONTEND_DEV_PORT:-3000}:3000"
+    environment:
+      - VITE_PROXY_TARGET=http://murmur-backend-dev:8000
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - ./frontend/src:/app/src:cached
+      - ./frontend/index.html:/app/index.html:cached
+      - ./frontend/capture.html:/app/capture.html:cached
+      - ./frontend/vite.config.js:/app/vite.config.js:ro
+      - ./frontend/package.json:/app/package.json:ro
+      - /app/node_modules
+    stdin_open: true
+    tty: true
+    profiles: ["dev"]
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        USER_ID: ${uid:-1000}
+        GROUP_ID: ${gid:-1000}
+    image: murmur-backend:latest
+    container_name: murmur-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MURMUR_BACKEND_PORT:-8098}:8000"
+    environment:
+      <<: [*all, *prod]
+    volumes:
+      - ${MURMUR_DATA_DIR:-./data}:/app/data
+    profiles: ["prod"]
+
+  # Runs transcription jobs one at a time. CPU and memory are capped so a long
+  # transcription leaves the rest of the server responsive.
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+      args:
+        USER_ID: ${uid:-1000}
+        GROUP_ID: ${gid:-1000}
+    image: murmur-worker:latest
+    container_name: murmur-worker
+    restart: unless-stopped
+    environment:
+      <<: [*all, *prod]
+      WHISPER_THREADS: ${MURMUR_WHISPER_THREADS:-2}
+    volumes:
+      - ${MURMUR_DATA_DIR:-./data}:/app/data
+      - ${MURMUR_MODELS_DIR:-./models}:/app/models
+    cpus: ${MURMUR_WORKER_CPUS:-2}
+    mem_limit: ${MURMUR_WORKER_MEMORY:-1500m}
+    memswap_limit: ${MURMUR_WORKER_MEMORY:-1500m}
+    depends_on:
+      - backend
+    profiles: ["prod"]
+
+  backend-dev:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        USER_ID: ${uid:-1000}
+        GROUP_ID: ${gid:-1000}
+        INSTALL_DEV: "true"
+    image: murmur-backend-dev:latest
+    container_name: murmur-backend-dev
+    restart: unless-stopped
+    ports:
+      - "${MURMUR_BACKEND_DEV_PORT:-8000}:8000"
+    environment:
+      <<: [*all, *dev]
+    volumes:
+      - ./backend:/app
+      - ${MURMUR_DATA_DIR:-./data}:/app/data
+    profiles: ["dev"]
+
+  # Bundled Postgres for production installs without one (`--profile localdb`,
+  # `make run localdb=1`). Development uses SQLite and does not start it.
+  db:
+    image: postgres:16-alpine
+    container_name: murmur-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${MURMUR_POSTGRES_USER:-murmur}
+      POSTGRES_PASSWORD: ${MURMUR_POSTGRES_PASSWORD:-murmur}
+      POSTGRES_DB: ${MURMUR_POSTGRES_DB:-murmur}
+    volumes:
+      - postgres-data-murmur:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${MURMUR_POSTGRES_USER:-murmur} -d ${MURMUR_POSTGRES_DB:-murmur}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    profiles: ["localdb"]
+
+volumes:
+  postgres-data-murmur:

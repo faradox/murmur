@@ -1,0 +1,29 @@
+# murmur-worker: the job runner with faster-whisper (spec 8.2). Same code as
+# the backend image plus the transcription libraries; PyAV (pulled in by
+# faster-whisper) brings its own ffmpeg, so no system packages are needed.
+FROM python:3.12-slim
+
+ARG USER_ID=1000
+ARG GROUP_ID=1000
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    MODELS_DIR=/app/models \
+    HF_HOME=/app/models/huggingface
+
+COPY requirements.txt requirements-worker.txt ./
+RUN pip install -r requirements-worker.txt
+
+COPY . .
+
+RUN groupadd -g ${GROUP_ID} app \
+    && useradd --uid ${USER_ID} --gid ${GROUP_ID} --create-home app \
+    && mkdir -p /app/data /app/models \
+    && chown -R app:app /app
+USER app
+
+CMD ["python", "worker.py"]
